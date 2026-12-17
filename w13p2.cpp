@@ -1,70 +1,44 @@
 #include <iostream>
 #include <vector>
 #include <algorithm>
-#include <functional>
+
 using namespace std;
 
-int main(void)
-{
-    ios::sync_with_stdio(false);
+vector<vector<int> > adj;
+
+int dfs(int u, int p) {
+    vector<int> buf;
+    for (size_t i = 0; i < adj[u].size(); i++) {
+        int v = adj[u][i];
+        if (v != p) buf.push_back(dfs(v, u));
+    }
+
+    sort(buf.rbegin(), buf.rend());
+
+    int best = 0;
+    for (size_t k = 0; k < buf.size(); k++)
+        best = max(best, (int)k + 1 + buf[k]);
+    return best;
+}
+
+int main() {
+    ios_base::sync_with_stdio(false);
     cin.tie(nullptr);
 
     int T;
     cin >> T;
-
     while (T--) {
-        int N, R;
-        cin >> N >> R;
+        int n, r;
+        cin >> n >> r;
 
-        vector<vector<int>> graph(N + 1);
-
-        for (int i = 0; i < N - 1; i++) {
+        adj.assign(n + 1, vector<int>());
+        for (int i = 1; i < n; i++) {
             int u, v;
             cin >> u >> v;
-
-            graph[u].push_back(v);
-            graph[v].push_back(u);
+            adj[u].push_back(v);
+            adj[v].push_back(u);
         }
 
-        vector<int> parent(N + 1, 0);
-        vector<int> order;
-        vector<int> dp(N + 1, 0);
-
-        order.push_back(R);
-
-        // 부모 관계 및 탐색 순서 저장
-        for (int i = 0; i < order.size(); i++) {
-            int u = order[i];
-
-            for (int v : graph[u]) {
-                if (v == parent[u]) continue;
-
-                parent[v] = u;
-                order.push_back(v);
-            }
-        }
-
-        // 자식 노드부터 DP 계산
-        for (int i = N - 1; i >= 0; i--) {
-            int u = order[i];
-
-            vector<int> child;
-
-            for (int v : graph[u]) {
-                if (v == parent[u]) continue;
-
-                child.push_back(dp[v]);
-            }
-
-            sort(child.begin(), child.end(), greater<int>());
-
-            for (int j = 0; j < child.size(); j++) {
-                dp[u] = max(dp[u], child[j] + j + 1);
-            }
-        }
-
-        cout << dp[R] << '\n';
+        cout << dfs(r, 0) << '\n';
     }
-
-    return 0;
 }

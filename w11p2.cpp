@@ -16,8 +16,8 @@ int main(void)
         int N, K;
         cin >> N >> K;
 
-        vector<long long> a(N + 1);
-        vector<long long> dp(N + 1, 0);
+        vector<long long> a(N + 2);
+        vector<long long> dp(N + 2, 0);
 
         long long sum = 0;
 
@@ -26,7 +26,7 @@ int main(void)
             sum += a[i];
         }
 
-        for (int i = 1; i <= N; i++) {
+        for (int i = 1; i <= N + 1; i++) {
             long long mn = LLONG_MAX;
 
             for (int j = max(0, i - K); j < i; j++) {
@@ -36,13 +36,7 @@ int main(void)
             dp[i] = a[i] + mn;
         }
 
-        long long loss = LLONG_MAX;
-
-        for (int i = max(0, N - K + 1); i <= N; i++) {
-            loss = min(loss, dp[i]);
-        }
-
-        cout << sum - loss << '\n';
+        cout << sum - dp[N + 1] << '\n';
     }
 
     return 0;
